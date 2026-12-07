@@ -9,13 +9,7 @@ Every word is processed with Apple's built-in speech and language models on this
 - **URL scheme:** `nookorgni-scribe://`
 - **Installer:** `dist/NookorgniScribe-1.0.dmg` (drag to Applications)
 
-## Download and install
 
-1. Download **[NookorgniScribe-1.0.dmg](dist/NookorgniScribe-1.0.dmg)** and its **[SHA-256 checksum](dist/NookorgniScribe-1.0.dmg.sha256)**.
-2. Open the DMG and drag **Nookorgni Scribe** onto the **Applications** folder.
-3. Eject the disk image, then launch the app from Applications.
-
-On first launch the app walks through a six-step onboarding, then asks for permissions only when you use the matching mode.
 
 ### If macOS blocks the app
 
@@ -108,19 +102,6 @@ Defaults (all editable in Settings → Shortcuts):
 | Flag this moment | `⌃⌥F` |
 | Open library | `⌃⌥L` |
 
-Also built in: `⌘F` search/ask, `⌥⌘K` ask about selection, and per-shortcut recording in Settings with conflict detection.
-
-## URL scheme
-
-```
-nookorgni-scribe://dictate?handsFree=true|false
-nookorgni-scribe://record?kind=voiceNote|meeting|lecture
-nookorgni-scribe://capture?mode=text|barcodes
-nookorgni-scribe://screen-text
-nookorgni-scribe://stop
-nookorgni-scribe://ask?q=What%20did%20we%20decide%3F
-nookorgni-scribe://open?id=<item-uuid>
-```
 
 ## Shortcuts and Siri
 
@@ -134,76 +115,7 @@ App Intents are provided for Start Recording (kind parameter), Dictate, Capture 
 - No network access is used for transcription, OCR, search, or answering.
 - `PrivacyInfo.xcprivacy` declares no tracking, no collected data, and UserDefaults access (`CA92.1`).
 
-## Nookorgni Notch
 
-The **Nookorgni Notch Module** window (Library menu → Open Notch Module) is the compact host surface: live waveform, latest transcription snippet, stop control, and direct access to the four modes. It is sized and placed for docking under a notch-style host window.
-
-## Build from source
-
-Requires Xcode 26 or later (developed against Xcode 27.2). No third-party Swift packages.
-
-```sh
-DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer \
-xcodebuild -project NookorgniScribe.xcodeproj \
-  -scheme "Nookorgni Scribe" \
-  -configuration Debug \
-  -derivedDataPath build/DerivedData \
-  build
-```
-
-The Debug app lands at `build/DerivedData/Build/Products/Debug/Nookorgni Scribe.app`.
-
-For a release build that runs on both Apple silicon and Intel:
-
-```sh
-DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer \
-xcodebuild -project NookorgniScribe.xcodeproj \
-  -scheme "Nookorgni Scribe" \
-  -configuration Release \
-  -destination 'generic/platform=macOS' \
-  -derivedDataPath build/DerivedData-Release \
-  build
-```
-
-## Build the DMG
-
-The packaging script builds the universal Release app, verifies its code signature, draws the branded installer background, and writes a compressed DMG plus checksum:
-
-```sh
-./Tools/create-dmg.sh              # build + package
-./Tools/create-dmg.sh --skip-build # package the existing Release build
-```
-
-Output:
-
-```
-dist/NookorgniScribe-<version>.dmg
-dist/NookorgniScribe-<version>.dmg.sha256
-```
-
-The DMG creation step uses [dmgbuild](https://github.com/dmgbuild/dmgbuild). The script creates a local virtual environment under `build/dmgvenv` and installs it on first use (one-time network access).
-
-Related files:
-
-- `Tools/DMGBackground.swift` — draws the installer window background.
-- `Tools/dmg-settings.py` — Finder window, icon positions, and volume settings.
-- `Tools/create-dmg.sh` — end-to-end build and packaging.
-
-## Publishing a GitHub release
-
-1. Bump `MARKETING_VERSION` / `CURRENT_PROJECT_VERSION` in the Xcode project.
-2. Run `./Tools/create-dmg.sh`.
-3. Tag and publish:
-
-```sh
-git tag v1.0
-git push origin v1.0
-gh release create v1.0 dist/NookorgniScribe-1.0.dmg dist/NookorgniScribe-1.0.dmg.sha256 \
-  --title "Nookorgni Scribe 1.0" \
-  --notes "First release: on-device dictation, recording, capture, screen text, and library search."
-```
-
-Without notarization, users will need the one-time Open Anyway step above. A Developer ID certificate plus `notarytool` removes that friction for public distribution.
 
 ## Implementation notes and deviations
 
@@ -215,11 +127,5 @@ Without notarization, users will need the one-time Open Anyway step above. A Dev
 - The project uses a file-system synchronized group, so files added under `NookorgniScribe/` are included automatically.
 - The app is ad-hoc signed. Notarization is intentionally out of scope until a Developer ID is available.
 
-## Brand
-
-- Ink `#151A24`, slate `#343F54`, teal `#2DD4BF`.
-- Type ramp 12/13/15/17/22/28; spacing 4/8/12/16/24/32/48; radii 8/16/pill.
-- No gradients or purple; red is reserved for recording and destructive actions.
-- Logo, wordmark, and icon sources are in `docs/brand/`.
-
+==
 © 2026 Nookorgni Labs. All rights reserved.
